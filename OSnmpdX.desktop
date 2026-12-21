@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OSnmpdX
+Comment=Net-SNMP snmpd / snmptrapd / snmp.conf configuration security auditor
+Exec=OSnmpdX
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=ONet;
+Keywords=OSnmpdX;owlsec;security;snmp;snmpd;net-snmp;snmptrapd;community;snmpv3;usm;vacm;agentx;hardening;
+StartupNotify=true
