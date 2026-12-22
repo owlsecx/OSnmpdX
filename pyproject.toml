@@ -8,7 +8,7 @@ version = "1.0"
 description = "Offline, read-only Net-SNMP agent configuration auditor — parses snmpd.conf, the USM user store, snmptrapd.conf and snmp.conf, checks communities, SNMPv3 users, VACM views, extend/exec handlers and AgentX exposure with secrets masked, scored and mapped to CWE and MITRE ATT&CK"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ['snmp', 'snmpd', 'net-snmp', 'snmptrapd', 'snmpv3', 'hardening', 'owlsec']
 classifiers = [
