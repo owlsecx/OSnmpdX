@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_exists
 from .deps import Any, Dict, List, Path
 from .context import Audit, Ctx, Directive
 from .files import file_mode, is_group_readable, is_world_readable, is_world_writable, mode_str, passphrase_weakness
@@ -78,7 +79,7 @@ def analyze_persistent(path: Path, audit: Audit, ctx: Ctx) -> Dict[str, Any]:
     """Audit /var/lib/snmp/snmpd.conf (or snmptrapd.conf): permissions and protocols only."""
     dirs = parse_conf(path, audit, "usm", ctx.root)
     mode = file_mode(path)
-    if path.exists():
+    if path_exists(path):
         ev = f"mode {mode_str(mode)}"
         if is_world_writable(mode):
             audit.add("USM-014", str(path), 0, ev,

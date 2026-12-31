@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_exists
 from .deps import Dict, List, Tuple, os, re
 from .context import Audit, Ctx, Directive
 from .files import _TEMP_PREFIXES, file_mode, is_group_writable, is_world_writable, mode_str, resolve_under, ww_no_sticky
@@ -53,7 +54,7 @@ def check_program(audit: Audit, ctx: Ctx, d: Directive, p: str, rules: Dict[str,
     if is_interp:
         return
     rp = resolve_under(ctx.root, p)
-    if not rp.exists():
+    if not path_exists(rp):
         where = f" under {ctx.root}." if ctx.root else "."
         audit.add_d("SNMP-035", d, f"{p} does not exist{where}")
         return

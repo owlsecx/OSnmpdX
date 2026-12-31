@@ -1,6 +1,12 @@
 
 
 from __future__ import annotations
+from .compare import DIFF_FORMATS, compare_reports, read_report, render_diff
+from .recognise import why_unknown
+from .presence import denied_notes
+from .accepted import load_accepted
+from .accepted import apply_accepted
+from .presence import path_exists
 from .deps import Any, Dict, List, Optional, Path, Tuple, sys, time
 from .audit import apply_min_severity, run_audit
 from .config import CONFIG, _CONFIG_FILE, save_config
@@ -23,8 +29,23 @@ from .ui import C, ask, banner, clear, color, err, hint, info, menu_choice, ok, 
 
 _LAST: Dict[str, Any] = {}
 
+def _without_accepted(rep: Dict[str, Any]) -> Dict[str, Any]:
+    """Leave out what the list of the settings accepts, and say what could not be read."""
+    if CONFIG.get("accept_file"):
+        try:
+            rep = apply_accepted(rep, load_accepted(CONFIG["accept_file"]))
+        except (OSError, ValueError) as e:
+            err("Accepted list not used: " + str(e))
+    for note in denied_notes():
+        warn(note)
+    return dict(rep, min_severity=CONFIG.get("min_severity", "info"))
+
+
 def _finish(report: Dict[str, Any], label: str) -> None:
-    rep = apply_min_severity(report, CONFIG.get("min_severity", "info"))
+    if all(why_unknown(f["path"]) for f in report["files"]):
+        err("Not graded: no Net-SNMP configuration with settings.")
+        return
+    rep = apply_min_severity(_without_accepted(report), CONFIG.get("min_severity", "info"))
     render_report(rep)
     _LAST["report"] = rep
     offer_export(rep, label)
@@ -34,7 +55,7 @@ def _ask_path(prompt: str, default: str = "") -> Optional[str]:
     if not p:
         err("No path entered.")
         return None
-    if not Path(p).expanduser().exists():
+    if not path_exists(Path(p).expanduser()):
         err(f"Not found: {p}")
         return None
     return p
@@ -162,6 +183,23 @@ def module_plan() -> None:
         print("  " + color(ln, C.DIM if ln.startswith("#") else C.WHITE))
     offer_save(plan, "osnmpdx-plan.sh")
 
+def module_compare() -> None:
+    print_header("Compare two reports")
+    info("Two JSON reports of OSnmpdX; a line that only moved is no difference.")
+    old = ask("Older report")
+    new = ask("Newer report") if old else ""
+    if not new:
+        err("No path entered.")
+        return
+    try:
+        diff = compare_reports(read_report(old), read_report(new))
+    except (OSError, ValueError) as e:
+        err(str(e))
+        return
+    render_diff(diff)
+    offer_save(DIFF_FORMATS["html"](diff), "osnmpdx-comparison.html")
+
+
 def module_settings() -> None:
     print_header("Settings")
     info(f"Config file: {_CONFIG_FILE}")
@@ -229,6 +267,7 @@ _MENU_ITEMS: List[Tuple[str, str, str, str]] = [
     ("T", C.BLUE, "Hardened templates", "snmpd / snmptrapd / client / unit"),
     ("P", C.MAGENTA, "Remediation plan", "for last audit"),
     ("D", C.MAGENTA, "Self-test demo", "weak vs hardened"),
+    ("C", C.MAGENTA, "Compare reports", "what is new, what was resolved"),
     ("S", C.YELLOW, "Settings", ""),
     ("A", C.YELLOW, "About", ""),
     ("X", C.RED, "Exit", ""),
@@ -242,7 +281,7 @@ _DISPATCH: Dict[str, Any] = {
     "5": lambda: module_file("service"),
     "6": module_root, "7": module_scan, "8": module_rules, "9": module_explain,
     "T": module_templates, "P": module_plan, "D": module_demo,
-    "S": module_settings, "A": module_about,
+    "C": module_compare, "S": module_settings, "A": module_about,
 }
 
 def main_menu() -> None:

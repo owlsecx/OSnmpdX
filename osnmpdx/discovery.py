@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_is_dir, path_is_file
 from .deps import Any, Dict, List, Path
 from .services import detect_version
 
@@ -32,20 +33,20 @@ def discover(root: Path) -> Dict[str, Any]:
     for k, rels in DISCOVERY.items():
         for rel in rels:
             p = root / rel
-            if (k == "pdirs" and p.is_dir()) or (k != "pdirs" and p.is_file()):
+            if (k == "pdirs" and path_is_dir(p)) or (k != "pdirs" and path_is_file(p)):
                 found[k].append(p)
     for unit in UNIT_NAMES:
         main = None
         for rel in UNIT_DIRS:
             p = root / rel / f"{unit}.service"
-            if p.is_file():
+            if path_is_file(p):
                 main = p
         if main:
             found["service"].append(main)
         dmap: Dict[str, Path] = {}
         for rel in UNIT_DIRS:
             dd = root / rel / f"{unit}.service.d"
-            if dd.is_dir():
+            if path_is_dir(dd):
                 for f in sorted(dd.glob("*.conf")):
                     dmap[f.name] = f
         found["service"].extend(dmap[k] for k in sorted(dmap))

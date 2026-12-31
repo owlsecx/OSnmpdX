@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .accepted import accepted_text
 from .deps import Any, Dict
 from .config import CONFIG
 from .finding_model import PRODUCTS, SEVERITIES, _SEV_COLOR, sev_label
@@ -63,3 +64,4 @@ def render_report(report: Dict[str, Any], verbose: bool = True) -> None:
     render_files(report)
     render_findings(report, verbose)
     render_summary(report)
+    print(accepted_text(report), end="")

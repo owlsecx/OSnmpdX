@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_is_file
 from .deps import Any, Dict, List, Optional, Path, Set
 from .client import analyze_client
 from .constants import __version__
@@ -50,7 +51,7 @@ def run_audit(snmpd: Optional[List[str]] = None, persistent: Optional[List[str]]
     if targets["service"]:
         summaries["service"] = analyze_services(targets["service"], audit, ctx)
     for extra in ctx.extra_configs:
-        if extra.is_file() and extra not in targets["snmpd"]:
+        if path_is_file(extra) and extra not in targets["snmpd"]:
             targets["snmpd"].append(extra)
     if targets["snmpd"]:
         seen: Set[str] = set()

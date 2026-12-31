@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_is_dir, path_is_file
 from .deps import Any, Dict, List, Optional, Path, Tuple, re
 from .context import Audit, Ctx
 from .files import file_mode, is_wildcard, parse_version, read_text, resolve_under, tokenize_line, truthy, ver_str
@@ -146,7 +147,7 @@ def analyze_services(files: List[Path], audit: Audit, ctx: Ctx) -> Dict[str, Any
         env: Dict[str, str] = dict(info["env"])
         for ef in info["envfiles"]:
             rp = resolve_under(ctx.root, ef)
-            if rp.is_file():
+            if path_is_file(rp):
                 env.update({k: v for k, (v, _l) in parse_env_file(rp).items()})
         unit_users[daemon] = info["user"]
         if info["exec"]:
@@ -231,7 +232,7 @@ def analyze_version(audit: Audit, ctx: Ctx) -> None:
 
 def detect_version(root: Path) -> Tuple[Optional[Tuple[int, ...]], str]:
     st = root / "var/lib/dpkg/status"
-    if st.is_file():
+    if path_is_file(st):
         text, _ = read_text(st)
         for stanza in (text or "").split("\n\n"):
             m = re.search(r"^Package:\s*(snmpd|libsnmp\d+|snmptrapd|libsnmp-base)\s*$", stanza, re.M)
@@ -241,7 +242,7 @@ def detect_version(root: Path) -> Tuple[Optional[Tuple[int, ...]], str]:
                 if pv:
                     return pv, str(st)
     for base in (root / "usr/share/doc", root / "usr/share/licenses"):
-        if base.is_dir():
+        if path_is_dir(base):
             for p in sorted(base.glob("net-snmp*")):
                 pv = parse_version(p.name)
                 if pv:

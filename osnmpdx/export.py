@@ -1,6 +1,8 @@
 
 
 from __future__ import annotations
+from .accepted import accepted_text
+from .html_report import report_to_html
 from .deps import Any, Dict, Path, Tuple, csv, io, json, re, textwrap
 from .constants import __version__, __website__
 from .finding_model import SEVERITIES, _SARIF_LEVEL
@@ -36,7 +38,7 @@ def report_to_txt(report: Dict[str, Any]) -> str:
             prefix = "Fix: " if i == 0 else "     "
             w(f"  {prefix}{ln}\n")
     w(f"\n-- {__website__}\n")
-    return out.getvalue()
+    return out.getvalue() + accepted_text(report)
 
 def _md_escape(s: str) -> str:
     return str(s).replace("|", "\\|").replace("\n", " ")
@@ -67,7 +69,7 @@ def report_to_md(report: Dict[str, Any]) -> str:
         lines.append(f"- **Detail:** {_md_escape(f['detail'])}")
         lines.append(f"- **Remediation:** {_md_escape(f['fix'])}")
         lines.append("")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n" + accepted_text(report, "md")
 
 def report_to_json(report: Dict[str, Any]) -> str:
     return json.dumps(report, indent=2, default=str)
@@ -126,4 +128,5 @@ EXPORTERS: Dict[str, Tuple[Any, str]] = {
     "txt": (report_to_txt, ".txt"), "md": (report_to_md, ".md"),
     "json": (report_to_json, ".json"), "csv": (report_to_csv, ".csv"),
     "sarif": (report_to_sarif, ".sarif"),
+    "html": (report_to_html, ".html"),
 }

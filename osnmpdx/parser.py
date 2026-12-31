@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .presence import path_exists, path_is_dir
 from .deps import List, Optional, Path, Set, re
 from .config import CONFIG
 from .context import Audit, Directive
@@ -55,14 +56,14 @@ def parse_conf(path: Path, audit: Audit, product: str, root: Optional[Path] = No
             if depth >= int(CONFIG.get("max_include_depth", 6)):
                 continue
             target = resolve_under(root, args[0], path.parent)
-            if not target.exists():
+            if not path_exists(target):
                 audit.add_d("GEN-003", d, f"Included path {args[0]} does not exist.")
                 continue
-            holder = target if (name == "includedir" and target.is_dir()) else target.parent
+            holder = target if (name == "includedir" and path_is_dir(target)) else target.parent
             hm = file_mode(holder)
             if ww_no_sticky(hm):
                 audit.add_d("GEN-009", d, f"{holder} has mode {mode_str(hm)}.")
-            if name == "includedir" and target.is_dir():
+            if name == "includedir" and path_is_dir(target):
                 files = sorted(target.glob("*.conf"))
             else:
                 files = [target]

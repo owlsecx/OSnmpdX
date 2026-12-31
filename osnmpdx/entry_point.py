@@ -1,12 +1,14 @@
 
 
 from __future__ import annotations
+from .interrupt import single_interrupt
 from .deps import sys, traceback
 from .cli import cli_main
 from .interactive import main_menu
 from .ui import C, color
 
 def main() -> None:
+    single_interrupt()
     if len(sys.argv) > 1:
         try:
             sys.exit(cli_main())
